@@ -1,0 +1,5 @@
+*.sh
+*.cpp
+prog
+*.hpp
+jupyter_env/
