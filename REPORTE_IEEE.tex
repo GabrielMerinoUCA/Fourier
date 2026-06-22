@@ -1,0 +1,443 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref}
+
+\title{
+Aplicación de la Transformada Rápida de Fourier para el Filtrado y Ecualización de Audio
+}
+
+\author{
+\IEEEauthorblockN{Nombre del Estudiante}
+\IEEEauthorblockA{
+Universidad XXX\\
+Correo: correo@ejemplo.com
+}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+La Transformada Rápida de Fourier (FFT) constituye una de las herramientas fundamentales en el procesamiento digital de señales. Su principal ventaja radica en la reducción significativa del costo computacional requerido para calcular la Transformada Discreta de Fourier (DFT), permitiendo el análisis y procesamiento eficiente de señales de audio. En este trabajo se estudian los fundamentos matemáticos de la DFT y la FFT, así como su aplicación en sistemas de filtrado y ecualización de audio implementados mediante Python y Jupyter Notebook. Se presentan los conceptos teóricos necesarios, los teoremas fundamentales relacionados con el análisis espectral y los resultados experimentales obtenidos sobre señales de audio digitales.
+\end{abstract}
+
+\begin{IEEEkeywords}
+FFT, DFT, procesamiento digital de señales, filtrado digital, ecualización, audio digital.
+\end{IEEEkeywords}
+
+\section{Introducción}
+
+El procesamiento digital de audio es una de las áreas más importantes dentro de la ingeniería de señales. Muchas aplicaciones modernas, como los sistemas de comunicación, asistentes virtuales, plataformas de streaming y herramientas de producción musical, dependen del análisis eficiente de señales acústicas.
+
+Aunque las señales de audio se registran en el dominio temporal, numerosos problemas resultan más sencillos de resolver cuando se transforman al dominio de la frecuencia. La Transformada de Fourier permite descomponer una señal compleja en un conjunto de componentes sinusoidales individuales, facilitando la identificación y manipulación de bandas específicas de frecuencia.
+
+En este trabajo se estudia la aplicación de la Transformada Rápida de Fourier (FFT) para implementar filtros digitales y ecualizadores de audio. Asimismo, se presentan experimentos realizados mediante herramientas de procesamiento digital de señales en Python.
+
+\section{Marco Teórico}
+
+\subsection{Procesamiento Digital de Señales}
+
+Una señal discreta puede representarse como:
+
+\begin{equation}
+x[n]
+\end{equation}
+
+donde $n$ representa el índice temporal y $x[n]$ la amplitud correspondiente.
+
+El proceso de digitalización implica muestrear una señal analógica con una frecuencia de muestreo $f_s$.
+
+\subsection{Teorema de Nyquist-Shannon}
+
+El teorema establece que una señal limitada en banda puede reconstruirse correctamente siempre que la frecuencia de muestreo satisfaga:
+
+\begin{equation}
+f_s \geq 2f_{max}
+\end{equation}
+
+donde $f_{max}$ representa la máxima frecuencia presente en la señal.
+
+Este principio es fundamental para evitar el fenómeno de aliasing.
+
+\subsection{Transformada Discreta de Fourier}
+
+La Transformada Discreta de Fourier permite representar una señal temporal en el dominio frecuencial.
+
+Sea una secuencia de longitud $N$:
+
+\begin{equation}
+x[n], \quad n=0,1,\ldots,N-1
+\end{equation}
+
+La DFT se define como:
+
+\begin{equation}
+X[k]=
+\sum_{n=0}^{N-1}
+x[n]
+e^{-j2\pi kn/N}
+\end{equation}
+
+para:
+
+\begin{equation}
+k=0,1,\ldots,N-1
+\end{equation}
+
+donde:
+
+\begin{itemize}
+\item $X[k]$ representa el espectro de frecuencias.
+\item $j=\sqrt{-1}$ es la unidad imaginaria.
+\end{itemize}
+
+\subsection{Transformada Inversa de Fourier}
+
+La reconstrucción de la señal original se obtiene mediante:
+
+\begin{equation}
+x[n]=
+\frac{1}{N}
+\sum_{k=0}^{N-1}
+X[k]
+e^{j2\pi kn/N}
+\end{equation}
+
+\subsection{Interpretación del Espectro}
+
+Cada coeficiente complejo $X[k]$ contiene dos componentes fundamentales:
+
+\begin{itemize}
+\item Magnitud:
+
+\begin{equation}
+|X[k]|
+\end{equation}
+
+\item Fase:
+
+\begin{equation}
+\angle X[k]
+\end{equation}
+
+\end{itemize}
+
+La magnitud indica la energía asociada a una frecuencia determinada mientras que la fase describe el desplazamiento temporal relativo.
+
+\subsection{Transformada Rápida de Fourier}
+
+La FFT es un algoritmo optimizado para calcular la DFT.
+
+La complejidad computacional de la DFT es:
+
+\begin{equation}
+O(N^2)
+\end{equation}
+
+Mientras que la FFT reduce dicha complejidad a:
+
+\begin{equation}
+O(N \log N)
+\end{equation}
+
+Esta mejora fue propuesta por Cooley y Tukey en 1965 utilizando una estrategia de división recursiva del problema.
+
+\subsection{Algoritmo Cooley-Tukey}
+
+La secuencia se divide en muestras pares e impares:
+
+\begin{equation}
+x[n]
+=
+\{x[2r]\}
+\cup
+\{x[2r+1]\}
+\end{equation}
+
+La DFT puede expresarse como:
+
+\begin{equation}
+X[k]
+=
+E[k]
++
+W_N^k O[k]
+\end{equation}
+
+donde:
+
+\begin{equation}
+W_N=e^{-j2\pi/N}
+\end{equation}
+
+representa el factor rotacional.
+
+\section{Teoremas Fundamentales}
+
+\subsection{Linealidad}
+
+Si existen dos señales $x_1[n]$ y $x_2[n]$, entonces:
+
+\begin{equation}
+a x_1[n] + b x_2[n]
+\leftrightarrow
+aX_1[k] + bX_2[k]
+\end{equation}
+
+\subsection{Teorema de Parseval}
+
+La energía total de una señal permanece constante entre ambos dominios:
+
+\begin{equation}
+\sum_{n=0}^{N-1}
+|x[n]|^2
+=
+\frac{1}{N}
+\sum_{k=0}^{N-1}
+|X[k]|^2
+\end{equation}
+
+\subsection{Teorema de Convolución}
+
+La convolución en el dominio temporal equivale a una multiplicación en frecuencia:
+
+\begin{equation}
+x[n]*h[n]
+\leftrightarrow
+X[k]H[k]
+\end{equation}
+
+Este teorema constituye la base matemática de los filtros digitales.
+
+\section{Definición Matemática del Problema}
+
+Sea una señal de audio contaminada por ruido:
+
+\begin{equation}
+y[n] = x[n] + r[n]
+\end{equation}
+
+donde:
+
+\begin{itemize}
+\item $x[n]$ es la señal deseada.
+\item $r[n]$ representa ruido o componentes no deseadas.
+\end{itemize}
+
+El objetivo consiste en recuperar una estimación de la señal original mediante técnicas de filtrado espectral.
+
+Aplicando FFT:
+
+\begin{equation}
+Y[k] = FFT(y[n])
+\end{equation}
+
+se construye una función de transferencia:
+
+\begin{equation}
+H[k]
+\end{equation}
+
+que permite eliminar o atenuar determinadas frecuencias.
+
+Posteriormente:
+
+\begin{equation}
+\hat{X}[k]=Y[k]H[k]
+\end{equation}
+
+Finalmente:
+
+\begin{equation}
+\hat{x}[n]=IFFT(\hat{X}[k])
+\end{equation}
+
+\section{Aplicación al Filtrado y Ecualización}
+
+La ecualización consiste en modificar selectivamente determinadas bandas espectrales.
+
+\begin{equation}
+Y[k]=G[k]X[k]
+\end{equation}
+
+donde $G[k]$ representa la ganancia aplicada a cada frecuencia.
+
+Las bandas típicas de ecualización son:
+
+\begin{table}[H]
+\centering
+\caption{Bandas de Frecuencia}
+\begin{tabular}{cc}
+\toprule
+Banda & Frecuencia \\
+\midrule
+Graves & 20-250 Hz \\
+Medios & 250-4000 Hz \\
+Agudos & 4-20 kHz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Por ejemplo, para reforzar los graves:
+
+\begin{equation}
+G[k]=2
+\quad
+si
+\quad
+f<250Hz
+\end{equation}
+
+\section{Metodología}
+
+La implementación se desarrolló utilizando:
+
+\begin{itemize}
+\item Python
+\item Jupyter Notebook
+\item NumPy
+\item SciPy
+\item Matplotlib
+\end{itemize}
+
+El procedimiento seguido fue:
+
+\begin{enumerate}
+\item Carga de archivo de audio.
+\item Visualización de la señal temporal.
+\item Aplicación de la FFT.
+\item Obtención del espectro de frecuencias.
+\item Diseño del filtro o ecualizador.
+\item Modificación del espectro.
+\item Aplicación de la transformada inversa.
+\item Comparación de resultados.
+\end{enumerate}
+
+\section{Resultados}
+
+Esta sección será completada con los experimentos realizados en Jupyter Notebook.
+
+\subsection{Experimento 1: Análisis Espectral}
+
+Insertar figura del espectro original.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{fft_original.png}
+\caption{Espectro de frecuencias de la señal original.}
+\label{fig:fft_original}
+\end{figure}
+
+\subsection{Experimento 2: Filtrado de Ruido}
+
+Insertar comparación antes y después del filtrado.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{filtrado.png}
+\caption{Resultado del filtrado digital.}
+\label{fig:filtrado}
+\end{figure}
+
+\subsection{Experimento 3: Ecualización}
+
+Insertar comparación espectral después de aplicar ganancias por bandas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{ecualizacion.png}
+\caption{Resultado de la ecualización.}
+\label{fig:ecualizacion}
+\end{figure}
+
+\subsection{Métricas de Evaluación}
+
+Relación señal-ruido:
+
+\begin{equation}
+SNR=
+10\log_{10}
+\left(
+\frac{P_{signal}}
+{P_{noise}}
+\right)
+\end{equation}
+
+Error cuadrático medio:
+
+\begin{equation}
+MSE=
+\frac{1}{N}
+\sum_{n=1}^{N}
+(x[n]-\hat{x}[n])^2
+\end{equation}
+
+\section{Conclusiones}
+
+La Transformada Rápida de Fourier constituye una herramienta fundamental para el procesamiento digital de audio debido a su capacidad para transformar señales al dominio de la frecuencia con un costo computacional reducido.
+
+Los resultados obtenidos demuestran que la FFT facilita la implementación de filtros digitales y ecualizadores, permitiendo modificar selectivamente componentes espectrales específicas sin alterar significativamente el resto de la señal.
+
+Además, la reducción de complejidad desde $O(N^2)$ hasta $O(N\log N)$ permite procesar archivos de audio de gran tamaño de forma eficiente, haciendo posible aplicaciones en tiempo real y sistemas modernos de procesamiento acústico.
+
+\section{Limitaciones y Trabajo Futuro}
+
+Entre las principales limitaciones se encuentran:
+
+\begin{itemize}
+\item Resolución espectral limitada.
+\item Efectos de fuga espectral.
+\item Dependencia de la frecuencia de muestreo.
+\item Posibles efectos de aliasing.
+\end{itemize}
+
+Como trabajo futuro se propone implementar filtros adaptativos, procesamiento en tiempo real y análisis mediante la Transformada de Fourier de Tiempo Corto (STFT).
+
+\begin{thebibliography}{99}
+
+\bibitem{oppenheim}
+A. V. Oppenheim and R. W. Schafer,
+\textit{Discrete-Time Signal Processing},
+3rd ed.
+Upper Saddle River, NJ, USA:
+Prentice Hall, 2010.
+
+\bibitem{smith}
+S. W. Smith,
+\textit{The Scientist and Engineer's Guide to Digital Signal Processing}.
+California Technical Publishing, 1997.
+
+\bibitem{proakis}
+J. G. Proakis and D. G. Manolakis,
+\textit{Digital Signal Processing: Principles, Algorithms and Applications},
+4th ed.
+Pearson, 2007.
+
+\bibitem{cooley}
+J. W. Cooley and J. W. Tukey,
+``An Algorithm for the Machine Calculation of Complex Fourier Series,''
+\textit{Mathematics of Computation},
+vol. 19,
+no. 90,
+pp. 297--301,
+1965.
+
+\bibitem{numpy}
+NumPy Developers,
+``NumPy FFT Documentation,'' Available:
+\url{https://numpy.org/doc/stable/reference/routines.fft.html}
+
+\end{thebibliography}
+
+\end{document}
