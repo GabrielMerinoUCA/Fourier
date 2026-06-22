@@ -3,3 +3,4 @@
 prog
 *.hpp
 jupyter_env/
+.venv/
