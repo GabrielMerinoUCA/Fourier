@@ -4,3 +4,7 @@ prog
 *.hpp
 jupyter_env/
 .venv/
+.audio/
+filtered_hum_strong.wav
+music.wav
+equalized_music.wav
